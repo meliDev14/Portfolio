@@ -11,27 +11,6 @@ for (let i = 0; i < 16; i++) {
 }
 hero.append(curves, curves.cloneNode(true));
 
-// Fine postmark lines behind the project stamps.
-const postmark = curves.cloneNode(false);
-postmark.setAttribute('class', 'postmark');
-postmark.setAttribute('viewBox', '0 0 500 200');
-postmark.setAttribute('preserveAspectRatio', 'none');
-for (let i = 0; i < 9; i++) {
-  const line = document.createElementNS(postmark.namespaceURI, 'path');
-  line.setAttribute('d', `M0 ${115 + i * 6} C135 ${-30 + i * 13}, 345 ${240 - i * 3}, 500 ${38 + i * 8}`);
-  postmark.append(line);
-}
-for (const [x, y, size] of [[76, 46, 1], [97, 31, .42], [427, 160, .72]]) {
-  const star = document.createElementNS(postmark.namespaceURI, 'path');
-  star.setAttribute('d', 'M0 -17 Q1 -1 13 0 Q1 1 0 17 Q-1 1 -13 0 Q-1 -1 0 -17');
-  star.setAttribute('transform', `translate(${x} ${y}) scale(${size})`);
-  star.setAttribute('class', 'spark');
-  postmark.append(star);
-}
-document.querySelectorAll('#projects article').forEach(project => {
-  project.prepend(postmark.cloneNode(true));
-});
-
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let scrollEngine;
 function configureScroll() {
@@ -43,6 +22,40 @@ function configureScroll() {
 }
 configureScroll();
 reducedMotion.addEventListener('change', configureScroll);
+
+// Keep the reading area sharp and soften text near either viewport edge.
+const scrollText = document.querySelectorAll(
+  'nav, h1, h2, h3, p, .intro, .actions, .base span, .tabs, .details ul, .details div, footer a'
+);
+let blurFrame = 0;
+let blurTimer;
+function clearBlur() {
+  cancelAnimationFrame(blurFrame);
+  blurFrame = 0;
+  scrollText.forEach(el => el.style.removeProperty('--scroll-blur'));
+}
+function updateBlur() {
+  blurFrame = 0;
+  const height = window.innerHeight;
+  const band = Math.min(100, height * .13);
+  const amounts = Array.from(scrollText, el => {
+    const rect = el.getBoundingClientRect();
+    if (!rect.height || rect.bottom <= 0 || rect.top >= height) return 0;
+    const distance = Math.min(rect.top, height - rect.bottom);
+    return 1.5 * Math.min(1, Math.max(0, (band - distance) / (band + rect.height * .45)));
+  });
+  scrollText.forEach((el, i) => {
+    if (amounts[i]) el.style.setProperty('--scroll-blur', amounts[i].toFixed(1) + 'px');
+    else el.style.removeProperty('--scroll-blur');
+  });
+}
+window.addEventListener('scroll', () => {
+  if (reducedMotion.matches) return;
+  if (!blurFrame) blurFrame = requestAnimationFrame(updateBlur);
+  clearTimeout(blurTimer);
+  blurTimer = setTimeout(clearBlur, 100);
+}, { passive: true });
+reducedMotion.addEventListener('change', clearBlur);
 
 const reveals = new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -61,4 +74,31 @@ const reveals = new IntersectionObserver(entries => {
     });
   }
 });
-document.querySelectorAll('h2, #about p, article').forEach(el => reveals.observe(el));
+document.querySelectorAll('h2, #about p, .files').forEach(el => reveals.observe(el));
+
+
+const tabs = [...document.querySelectorAll('.file-tabs button')];
+const files = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+let current = 0;
+
+
+function openFile(next) {
+  if (next === current) return;
+  tabs[current].setAttribute('aria-pressed', 'false');
+  files[current].inert = true;
+  current = next;
+  tabs[current].setAttribute('aria-pressed', 'true');
+  files[current].inert = false;
+
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => openFile(index));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    openFile(next);
+  });
+});
+

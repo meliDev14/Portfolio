@@ -42,7 +42,14 @@
 </section>
 <section id="projects">
 <h2>Projects</h2>
-<article>
+<div class="files">
+  <div class="file-tabs" role="group" aria-label="Choose project">
+    <button aria-controls="study-file" aria-pressed="true">Study Nook</button>
+    <button aria-controls="paint-file" aria-pressed="false">Chromatique</button>
+  </div>
+  <div class="stack">
+<article id='study-file'>
+  <div class="folder">
   <figure class="print" data-label="Study planner" aria-hidden="true">
     <svg viewBox="0 0 120 90">
       <path d="M60 29Q44 17 18 21L13 65Q40 61 60 72Q80 61 107 65L102 21Q76 17 60 29V72"/>
@@ -58,9 +65,15 @@
       <use class="leaf" href="#leaf"/>
     </svg>
   </figure>
-  <div class="details"><h3>Study Nook</h3><p>Plan your week, jot down notes and settle into a study session with a Pomodoro timer.</p><div><a href="https://study-nook-tau.vercel.app/">Live site ↗</a><a href="https://github.com/meliDev14/study-nook">GitHub ↗</a></div></div>
+  <div class="details"><h3>Study Nook</h3>
+  <fieldset class="tabs" aria-label="Study Nook details">
+    <label><input type="radio" name="study" checked>Overview</label>
+    <label><input type="radio" name="study">Features</label>
+  </fieldset><p>Plan your week, jot down notes and settle into a study session with a Pomodoro timer.</p><ul><li>Calendar and task list</li><li>Notes with text formatting</li><li>Pomodoro timer and ten themes</li></ul><div><a href="https://study-nook-tau.vercel.app/">Live site ↗</a><a href="https://github.com/meliDev14/study-nook">GitHub ↗</a></div></div>
+  </div>
 </article>
-<article>
+<article id='paint-file' inert>
+  <div class="folder">
   <figure class="print" data-label="Color mixing" aria-hidden="true">
     <svg viewBox="0 0 120 90">
       <path d="M80 29C51 7 11 31 19 58C25 80 64 87 88 70C105 57 89 48 76 54C68 58 61 51 66 45L72 39"/>
@@ -73,13 +86,22 @@
       </g>
     </svg>
   </figure>
-  <div class="details"><h3>Chromatique</h3><p>Find the paints to mix for the shade you have in mind, before you pick up a brush.</p><div><a href="https://chromatique-livid.vercel.app/">Live site ↗</a><a href="https://github.com/meliDev14/Chromatique">GitHub ↗</a></div></div>
+  <div class="details"><h3>Chromatique</h3>
+  <fieldset class="tabs" aria-label="Chromatique details">
+    <label><input type="radio" name="paint" checked>Overview</label>
+    <label><input type="radio" name="paint">Features</label>
+  </fieldset><p>Find the paints to mix for the shade you have in mind, before you pick up a brush.</p><ul><li>Color wheel and HEX input</li><li>Paint mixing recipes</li><li>Image palettes with PNG export</li></ul><div><a href="https://chromatique-livid.vercel.app/">Live site ↗</a><a href="https://github.com/meliDev14/Chromatique">GitHub ↗</a></div></div>
+  </div>
 </article>
+  </div>
+</div>
 </section>
 </main>
 <footer id="contact"><h2>Get in touch</h2><a href="https://www.linkedin.com/in/melisha-devaraj-8a2ba3337/">Message me on LinkedIn ↗</a><a href="#home">Back to top ↑</a></footer>
 </body>
 </html>
+
+
 
 
 
